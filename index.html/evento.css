@@ -1,0 +1,80 @@
+.eventos-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.evento-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.evento-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
+.evento-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.badge-categoria {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: #e0f2fe;
+  color: #1d4ed8;
+}
+
+.evento-fecha,
+.evento-lugar {
+  font-size: 13px;
+  color: #4b5563;
+  margin: 4px 0;
+}
+
+.evento-descripcion {
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.evento-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.evento-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.filtros-grid label {
+  font-size: 13px;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.filtros-grid input,
+.filtros-grid select {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-size: 13px;
+}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sistema de Eventos - Inicio</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/eventos.css" />
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">Sistema de Eventos</div>
+    <nav>
+      <a href="index.html" class="active">Inicio</a>
+      <a href="registro.html">Registrar Participante</a>
+      <a href="participantes.html">Ver Participantes</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="filtros">
+      <h1>Eventos</h1>
+      <div class="filtros-grid">
+        <div>
+          <label>Buscar por nombre</label>
+          <input type="text" id="buscar" placeholder="Ej. Derecho digital" />
+        </div>
+        <div>
+          <label>Categoría</label>
+          <select id="categoria">
+            <option value="">Todas</option>
+            <option>Conferencia</option>
+            <option>Taller</option>
+            <option>Foro</option>
+            <option>Seminario</option>
+          </select>
+        </div>
+        <div>
+          <label>Fecha mínima</label>
+          <input type="date" id="fecha" />
+        </div>
+        <div>
+          <label>Ordenar por</label>
+          <select id="orden">
+            <option value="recientes">Más recientes</option>
+            <option value="participantes">Más participantes</option>
+            <option value="nombre">Nombre A-Z</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section id="lista-eventos" class="eventos-grid"></section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const listaEventos = document.getElementById("lista-eventos");
+    const inputBuscar = document.getElementById("buscar");
+    const selectCategoria = document.getElementById("categoria");
+    const inputFecha = document.getElementById("fecha");
+    const selectOrden = document.getElementById("orden");
+
+    function renderEventos() {
+      const eventos = getEventos();
+      let filtrados = [...eventos];
+
+      const texto = inputBuscar.value.toLowerCase();
+      if (texto) filtrados = filtrados.filter(e => e.nombre.toLowerCase().includes(texto));
+
+      const cat = selectCategoria.value;
+      if (cat) filtrados = filtrados.filter(e => e.categoria === cat);
+
+      const fecha = inputFecha.value;
+      if (fecha) filtrados = filtrados.filter(e => e.fecha >= fecha);
+
+      const orden = selectOrden.value;
+      if (orden === "recientes") filtrados.sort((a, b) => b.fecha.localeCompare(a.fecha));
+      if (orden === "participantes") filtrados.sort((a, b) => {
+        const A = contarPorTipo(a.id, "asistente") + contarPorTipo(a.id, "ponente");
+        const B = contarPorTipo(b.id, "asistente") + contarPorTipo(b.id, "ponente");
+        return B - A;
+      });
+      if (orden === "nombre") filtrados.sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+      listaEventos.innerHTML = "";
+      filtrados.forEach(evento => {
+        const asistentes = contarPorTipo(evento.id, "asistente");
+        const ponentes = contarPorTipo(evento.id, "ponente");
+
+        const card = document.createElement("article");
+        card.className = "evento-card";
+
+        card.innerHTML = `
+          <header>
+            <h2>${evento.nombre}</h2>
+            <span class="badge-categoria">${evento.categoria}</span>
+          </header>
+          <p class="evento-fecha">${evento.fecha} · ${evento.hora}</p>
+          <p class="evento-lugar">${evento.lugar}</p>
+          <p class="evento-descripcion">${evento.descripcion}</p>
+          <div class="evento-stats">
+            <span>Asistentes: <strong>${asistentes}</strong></span>
+            <span>Ponentes: <strong>${ponentes}</strong></span>
+          </div>
+          <div class="evento-acciones">
+            <a href="participantes.html?eventoId=${evento.id}" class="btn-secundario">Ver detalles</a>
+            <a href="registro.html?eventoId=${evento.id}" class="btn-principal">Registrar participante</a>
+            <a href="participantes.html?eventoId=${evento.id}" class="btn-secundario">Ver participantes</a>
+          </div>
+        `;
+        listaEventos.appendChild(card);
+      });
+    }
+
+    inputBuscar.addEventListener("input", renderEventos);
+    selectCategoria.addEventListener("change", renderEventos);
+    inputFecha.addEventListener("change", renderEventos);
+    selectOrden.addEventListener("change", renderEventos);
+
+    renderEventos();
+  </script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Registrar participante</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/registro.css" />
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">Sistema de Eventos</div>
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="registro.html" class="active">Registrar Participante</a>
+      <a href="participantes.html">Ver Participantes</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Registro de participante</h1>
+
+    <section class="form-section">
+      <div class="evento-seleccion">
+        <label>Evento</label>
+        <select id="evento"></select>
+      </div>
+
+      <form id="form-registro" novalidate>
+        <fieldset>
+          <legend>Tipo de participante</legend>
+          <label class="radio-label">
+            <input type="radio" name="tipo" value="asistente" checked /> Asistente
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="tipo" value="ponente" /> Ponente
+          </label>
+        </fieldset>
+
+        <div class="form-grid">
+          <div class="form-group required">
+            <label>Nombre completo</label>
+            <input type="text" id="nombre" required />
+            <span class="error-msg">Este campo es obligatorio</span>
+          </div>
+
+          <div class="form-group required">
+            <label>Email</label>
+            <input type="email" id="email" required />
+            <span class="error-msg">Ingresa un email válido</span>
+          </div>
+
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input type="text" id="telefono" />
+          </div>
+
+          <div class="form-group">
+            <label>Empresa / Institución</label>
+            <input type="text" id="empresa" />
+          </div>
+
+          <div class="form-group">
+            <label>País / Ciudad</label>
+            <input type="text" id="paisCiudad" />
+          </div>
+        </div>
+
+        <div id="campos-asistente" class="subseccion">
+          <h2 class="subtitulo asistente">Información para asistentes</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nivel de experiencia</label>
+              <select id="nivelExperiencia">
+                <option>Principiante</option>
+                <option>Intermedio</option>
+                <option>Avanzado</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Áreas de interés</label>
+              <input type="text" id="areasInteres" />
+            </div>
+
+            <div class="form-group checkbox-group">
+              <label>
+                <input type="checkbox" id="requiereCertificado" /> Requiere certificado
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="campos-ponente" class="subseccion oculto">
+          <h2 class="subtitulo ponente">Información para ponentes</h2>
+          <div class="form-grid">
+            <div class="form-group required">
+              <label>Título de la ponencia</label>
+              <input type="text" id="tituloPonencia" />
+              <span class="error-msg">Este campo es obligatorio</span>
+            </div>
+
+            <div class="form-group">
+              <label>Duración (minutos)</label>
+              <input type="number" id="duracion" />
+            </div>
+
+            <div class="form-group">
+              <label>Requerimientos técnicos</label>
+              <input type="text" id="requerimientosTecnicos" />
+            </div>
+
+            <div class="form-group">
+              <label>Biografía profesional</label>
+              <textarea id="biografia"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Redes sociales</label>
+              <input type="text" id="redes" />
+            </div>
+
+            <div class="form-group checkbox-group">
+              <label>
+                <input type="checkbox" id="ponentePrincipal" /> Ponente principal
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-acciones">
+          <button type="submit" class="btn-principal">Registrar</button>
+          <button type="button" class="btn-secundario" id="btn-cancelar">Cancelar</button>
+          <a href="participantes.html">Ver participantes</a>
+        </div>
+
+        <div id="mensaje-exito" class="mensaje-exito oculto">
+          Registro exitoso. Redirigiendo...
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const selectEvento = document.getElementById("evento");
+    const params = new URLSearchParams(window.location.search);
+    const eventoIdParam = params.get("eventoId");
+
+    function llenarEventos() {
+      const eventos = getEventos();
+      eventos.forEach(e => {
+        const option = document.createElement("option");
+        option.value = e.id;
+        option.textContent = `${e.nombre} (${e.fecha})`;
+        selectEvento.appendChild(option);
+      });
+      if (eventoIdParam) selectEvento.value = eventoIdParam;
+    }
+
+    const radiosTipo = document.querySelectorAll('input[name="tipo"]');
+    const seccionAsistente = document.getElementById("campos-asistente");
+    const seccionPonente = document.getElementById("campos-ponente");
+
+    radiosTipo.forEach(radio => {
+      radio.addEventListener("change", () => {
+        if (radio.value === "asistente") {
+          seccionAsistente.classList.remove("oculto");
+          seccionPonente.classList.add("oculto");
+        } else {
+          seccionPonente.classList.remove("oculto");
+          seccionAsistente.classList.add("oculto");
+        }
+      });
+    });
+
+    const form = document.getElementById("form-registro");
+    const mensajeExito = document.getElementById("mensaje-exito");
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+
+      const tipo = document.querySelector('input[name="tipo"]:checked').value;
+      const nombre = document.getElementById("nombre");
+      const email = document.getElementById("email");
+      const tituloPonencia = document.getElementById("tituloPonencia");
+
+      let valido = true;
+
+      [nombre, email].forEach(campo => {
+        if (!campo.value.trim()) {
+          campo.classList.add("invalido");
+          campo.parentElement.classList.add("show-error");
+          valido = false;
+        } else {
+          campo.classList.remove("invalido");
+          campo.parentElement.classList.remove("show-error");
+        }
+      });
+
+      if (tipo === "ponente" && !tituloPonencia.value.trim()) {
+        tituloPonencia.classList.add("invalido");
+        tituloPonencia.parentElement.classList.add("show-error");
+        valido = false;
+      }
+
+      if (!valido) return;
+
+      const participante = {
+        eventoId: Number(selectEvento.value),
+        tipo,
+        nombre: nombre.value.trim(),
+        email: email.value.trim(),
+        telefono: document.getElementById("telefono").value.trim(),
+        empresa: document.getElementById("empresa").value.trim(),
+        paisCiudad: document.getElementById("paisCiudad").value.trim(),
+        fechaRegistro: new Date().toISOString().slice(0, 10)
+      };
+
+      if (tipo === "asistente") {
+        participante.nivelExperiencia = document.getElementById("nivelExperiencia").value;
+        participante.areasInteres = document.getElementById("areasInteres").value.trim();
+        participante.requiereCertificado = document.getElementById("requiereCertificado").checked;
+      } else {
+        participante.tituloPonencia = tituloPonencia.value.trim();
+        participante.duracion = Number(document.getElementById("duracion").value);
+        participante.requerimientosTecnicos = document.getElementById("requerimientosTecnicos").value.trim();
+        participante.biografia = document.getElementById("biografia").value.trim();
+        participante.redes = document.getElementById("redes").value.trim();
+        participante.ponentePrincipal = document.getElementById("ponentePrincipal").checked;
+      }
+
+      agregarParticipante(participante);
+
+      mensajeExito.classList.remove("oculto");
+      mensajeExito.classList.add("visible");
+
+      setTimeout(() => {
+        window.location.href = `participantes.html?eventoId=${participante.eventoId}`;
+      }, 1500);
+    });
+
+    document.getElementById("btn-cancelar").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    llenarEventos();
+  </script>
+</body>
+</html>

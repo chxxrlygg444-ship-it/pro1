@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Participantes</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/eventos.css" />
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">Sistema de Eventos</div>
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="registro.html">Registrar Participante</a>
+      <a href="participantes.html" class="active">Ver Participantes</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="info-evento"></section>
+
+    <section class="tabs-participantes">
+      <input type="radio" name="tab" id="tab-asistentes" checked />
+      <label for="tab-asistentes">Asistentes</label>
+
+      <input type="radio" name="tab" id="tab-ponentes" />
+      <label for="tab-ponentes">Ponentes</label>
+
+      <input type="radio" name="tab" id="tab-estadisticas" />
+      <label for="tab-estadisticas">Estadísticas</label>
+
+      <div class="tab-content" id="contenido-asistentes">
+        <input type="text" id="buscar-asistentes" placeholder="Buscar asistente..." />
+        <table class="tabla-participantes">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Empresa</th>
+              <th>Nivel</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-asistentes"></tbody>
+        </table>
+      </div>
+
+      <div class="tab-content" id="contenido-ponentes">
+        <input type="text" id="buscar-ponentes" placeholder="Buscar ponente..." />
+        <table class="tabla-participantes">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Ponencia</th>
+              <th>Duración</th>
+              <th>Empresa</th>
+              <th>Bio</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-ponentes"></tbody>
+        </table>
+      </div>
+
+      <div class="tab-content" id="contenido-estadisticas">
+        <div id="estadisticas"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const eventoId = Number(params.get("eventoId")) || 1;
+
+    const evento = getEventos().find(e => e.id === eventoId);
+    const participantes = getParticipantesPorEvento(eventoId);
+
+    const infoEvento = document.getElementById("info-evento");
+    const totalAsistentes = participantes.filter(p => p.tipo === "asistente").length;
+    const totalPonentes = participantes.filter(p => p.tipo === "ponente").length;
+
+    infoEvento.innerHTML = `
+      <h1>${evento.nombre}</h1>
+      <p>${evento.fecha} · ${evento.hora} · ${evento.lugar}</p>
+      <p>${evento.descripcion}</p>
+      <div class="contadores">
+        <span class="badge-asistente">Asistentes: ${totalAsistentes}</span>
+        <span class="badge-ponente">Ponentes: ${totalPonentes}</span>
+      </div>
+      <div class="acciones-evento">
+        <a href="registro.html?eventoId=${evento.id}" class="btn-principal">Registrar participante</
